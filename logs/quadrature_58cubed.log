@@ -1,0 +1,2 @@
+[IH QUADRATURE CROSS-CHECK PASS] dodecahedron (d=17, Q=58^3=195112 nodes, Python 3.12.12, NumPy 2.4.2): min(g_hat_grid)=+1.245e-02 (gate >= -1e-10), max|Im|=1.23e-17, max|f_quad - f_cert|=1.332e-15 (gate < 1e-10 across 8 points)!
+[IH QUADRATURE CROSS-CHECK PASS] icosahedron (d=17, Q=58^3=195112 nodes, Python 3.12.12, NumPy 2.4.2): min(g_hat_grid)=+1.585e-04 (gate >= -1e-10), max|Im|=1.06e-17, max|f_quad - f_cert|=5.551e-16 (gate < 1e-10 across 8 points)!

@@ -1,0 +1,412 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{hyperref}
+\usepackage{microtype}
+\emergencystretch=3em
+
+% === Certified Witness Macros (filled verbatim from verified RC1 logs) ===
+\newcommand{\DegHalf}{17}
+\newcommand{\DegFull}{34}
+\newcommand{\NTerms}{1140}
+\newcommand{\DenStr}{10^{16}}
+\newcommand{\DodBound}{0.916947660}
+\newcommand{\IcoBound}{0.876596307}
+\newcommand{\DodDropPutz}{-0.001363712}
+\newcommand{\IcoDropPutz}{-0.003007193}
+\newcommand{\DodGapPutz}{9.88\%}
+\newcommand{\IcoGapPutz}{6.95\%}
+\newcommand{\DodDropCong}{-0.019954895}
+\newcommand{\IcoDropCong}{-0.016833098}
+\newcommand{\DodGapClosed}{61.60\%}
+\newcommand{\IcoGapClosed}{29.49\%}
+\newcommand{\DodS}{3/4}
+\newcommand{\DodRTailSq}{339/50}
+\newcommand{\DodRatio}{1.00222}
+\newcommand{\IcoS}{4/5}
+\newcommand{\IcoRTailSq}{931/100}
+\newcommand{\IcoRatio}{1.00258}
+\newcommand{\DodLeavesEval}{4{,}570}
+\newcommand{\DodLeavesGeom}{45}
+\newcommand{\DodMaxDepth}{26}
+\newcommand{\DodWorstUb}{-6.671 \times 10^{-8}}
+\newcommand{\DodWallMs}{53.1}
+\newcommand{\IcoLeavesEval}{1{,}301}
+\newcommand{\IcoLeavesGeom}{36}
+\newcommand{\IcoMaxDepth}{24}
+\newcommand{\IcoWorstUb}{-2.546 \times 10^{-6}}
+\newcommand{\IcoWallMs}{28.3}
+\newcommand{\TotalWallMs}{81.4}
+\newcommand{\DodMinGersh}{+2.86 \times 10^{-8}}
+\newcommand{\DodMaxBits}{144}
+\newcommand{\DodMinLdlt}{+9.78 \times 10^{-8}}
+\newcommand{\IcoMinGersh}{+1.94 \times 10^{-8}}
+\newcommand{\IcoMaxBits}{144}
+\newcommand{\IcoMinLdlt}{+4.89 \times 10^{-8}}
+\newcommand{\TotBlocksPerBody}{30}
+\newcommand{\TotPivotsPerBody}{884}
+\newcommand{\QuadOrder}{58}
+\newcommand{\QuadNodes}{195{,}112}
+\newcommand{\QuadMaxErr}{1.332 \times 10^{-15}}
+\newcommand{\QuadMinG}{+1.585 \times 10^{-4}}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue,
+  pdftitle={Exact Q(sqrt(5)) Translative Packing Upper Bounds for the Regular Dodecahedron and Regular Icosahedron},
+  pdfauthor={Anders Houlberg}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Qfive}{\mathbb{Q}(\sqrt{5})}
+\newcommand{\vol}{\operatorname{vol}}
+\newcommand{\interior}{\operatorname{int}}
+\newcommand{\Ih}{I_h}
+\newcommand{\Oh}{O_h}
+\newcommand{\calF}{\mathcal{F}}
+\newcommand{\calW}{\mathcal{W}}
+
+\title{\textbf{Exact $\mathbb{Q}(\sqrt{5})$ Translative Packing Upper Bounds for the\\Regular Dodecahedron and Regular Icosahedron}}
+\author{Anders Houlberg\\Ainders Math Lab, Copenhagen, Denmark\\\small\texttt{ORCID: 0009-0001-5943-3957}}
+\date{Version 2.0.0-RC1 --- 22 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We establish new computer-assisted upper bounds for the maximum translative packing density $\delta_T(K)$ of the two icosahedral Platonic solids in $\R^3$: the regular dodecahedron $K_{\mathrm{dod}}$ and the regular icosahedron $K_{\mathrm{ico}}$. Together with our companion octahedral-symmetry release~\cite{Houlberg2026D1v1} (which certified the regular tetrahedron, regular octahedron, regular cuboctahedron, and regular truncated cube), this completes exact Cohn--Elkies translative upper bounds for all four non-tiling Platonic solids (alongside the trivial cube tiling, $\delta_T = 1$). Using degree-$\DegFull$ ($d = \DegHalf$) $\Ih$-invariant linear programming witnesses normalized entirely inside the quadratic number field $\Qfive$---eliminating every non-$\sqrt{5}$ radical, every factor of $\pi$ in the polynomial algebra, and all body inflation ($\alpha = 1$)---we prove:
+\[
+  \delta_T(K_{\mathrm{dod}}) \;\le\; \DodBound,
+  \qquad
+  \delta_T(K_{\mathrm{ico}}) \;\le\; \IcoBound.
+\]
+Neither polytope was treated in the peer-reviewed paper of Dostert, Guzm\'an, de Oliveira Filho, and Vallentin~\cite{Dostert2017}. Relative to the unpublished thesis bounds of P\"utz~\cite{Putz2016} reported in Dostert's dissertation~\cite[Table~3.3]{DostertThesis}---$0.918311372$ ($\alpha = 1.0001$) for $K_{\mathrm{dod}}$ and $0.879603500$ ($\alpha = 1.0003$) for $K_{\mathrm{ico}}$---Theorem~\ref{thm:main} lowers the dodecahedron bound by $\DodDropPutz$ (closing $\DodGapPutz$ of the remaining gap to Betke and Henk's optimal lattice density $\delta_L(K_{\mathrm{dod}}) = (5+\sqrt{5})/8 \approx 0.904508497$) and lowers the icosahedron bound by $\IcoDropPutz$ (closing $\IcoGapPutz$ of the gap to Betke and Henk's $\delta_L(K_{\mathrm{ico}}) \approx 0.836357445$). Against the sharpest prior publicly archived congruent ($\mathrm{SE}(3)$) bounds~\cite{Houlberg2026Dod,Houlberg2026Ico} ($0.936902555$ and $0.893429405$, applicable via $\delta_T \le \delta_C$), the improvements are $\DodDropCong$ ($\DodGapClosed$ of gap) and $\IcoDropCong$ ($\IcoGapClosed$ of gap).
+
+Both witnesses are verified by two complementary, self-contained layers: (i) a zero-dependency Python standard-library exact $\Qfive$ verifier checking the $60$-element rotation group $I \subset \mathrm{SO}(3,\Qfive)$, all five irreducible representations with diagonal rational Schur metrics, exact generator equivariance of the degree-$\DegHalf$ harmonic--Laguerre basis, dual exact-$\Q$ positive-definiteness certificates (both shifted Cholesky plus strictly diagonally-dominant remainder with bit-length $\le 500$ and full exact rational $LDL^T > 0$ across all $\TotBlocksPerBody$ blocks and $\TotPivotsPerBody$ pivots per body), exact $\pi$-free Fourier reconstruction, and an exact $\Qfive$ degree-weighted radial monomial tail sum-of-squares identity (supplemented by an independent NumPy $\QuadOrder^3$-node Gauss--Hermite quadrature cross-check); and (ii) a standalone zero-FMA hardware \texttt{FE\_UPWARD} C++17 single-facet 3D Taylor-model certifier compiled with \texttt{-Werror} under both Apple Clang~17 and GNU GCC~15.2.0 with exact $53$-bit hex-float replay parity and zero FMA instructions, completing the 3D branch-and-bound exterior phase for both solids combined in $\TotalWallMs$ milliseconds on four CPU threads.
+\end{abstract}
+
+\section{Introduction and Main Results}
+
+For a compact convex body $K \subset \R^3$ with nonempty interior, a \emph{translative packing} $\{K + v : v \in \Lambda\}$ consists of translates of $K$ with pairwise disjoint interiors. Its maximum density $\delta_T(K)$ satisfies $\delta_L(K) \le \delta_T(K) \le \delta_C(K)$, where $\delta_L(K)$ restricts $\Lambda$ to lattices and $\delta_C(K)$ allows arbitrary rigid motions in $\mathrm{SE}(3)$. Determining whether $\delta_T(K) = \delta_L(K)$ holds for the five Platonic solids is a classical problem in discrete geometry.
+
+The exact optimal lattice densities $\delta_L(K)$ of all five Platonic solids are known: the cube tiles $\R^3$ ($\delta_L = \delta_T = 1$); Minkowski~\cite{Minkowski1904} proved $\delta_L(K_{\mathrm{oct}}) = 18/19 \approx 0.947368421$; Groemer~\cite{Groemer1962} and Hoylman~\cite{Hoylman1970} established $\delta_L(T) = 18/49 \approx 0.367346939$; and Betke and Henk~\cite{BetkeHenk2000} determined
+\[
+  \delta_L(K_{\mathrm{dod}}) \;=\; \frac{5 + \sqrt{5}}{8} \;\approx\; 0.904508497,
+  \qquad
+  \delta_L(K_{\mathrm{ico}}) \;\approx\; 0.836357445.
+\]
+On the upper-bound side, Dostert, Guzm\'an, de Oliveira Filho, and Vallentin~\cite{Dostert2017} adapted the Cohn--Elkies linear programming framework~\cite{CohnElkies2003} to octahedral ($\Oh$) symmetry, certifying translative upper bounds for $T$, $K_{\mathrm{oct}}$, $K_{\mathrm{co}}$, and $K_{\mathrm{tc}}$, while noting that P\"utz's Master's thesis~\cite{Putz2016} extended this approach to finite reflection groups including $\Ih$. The resulting thesis translative upper bounds are reported in Dostert's doctoral dissertation~\cite[Table~3.3, p.~87]{DostertThesis}: $\delta_T(K_{\mathrm{dod}}) \le 0.918311372$ (with body inflation factor $\alpha = 1.0001$) and $\delta_T(K_{\mathrm{ico}}) \le 0.879603500$ ($\alpha = 1.0003$). In addition, the sharpest prior publicly archived congruent ($\mathrm{SE}(3)$) bounds---applicable to translative packings via $\delta_T(K) \le \delta_C(K)$---are $\delta_C(K_{\mathrm{dod}}) \le 0.936902555$~\cite{Houlberg2026Dod} (improving~\cite{TorquatoJiao2009,Xiang2026}) and $\delta_C(K_{\mathrm{ico}}) \le 0.893429405$~\cite{Houlberg2026Ico} (sitting $10^{-5}$ below the elementary inscribed-sphere bound $\frac{\sqrt{28200 - 12600\sqrt{5}}}{4\sqrt{2}} \approx 0.893439343$\footnote{Torquato and Jiao~\cite{TorquatoJiao2009} printed $0.893417$ for the icosahedron inscribed-sphere bound, whereas the exact algebraic formula $\frac{\sqrt{28200 - 12600\sqrt{5}}}{4\sqrt{2}}$ evaluates to $0.893439343\ldots$; both lie well above $\IcoBound$.}). In our companion release~\cite{Houlberg2026D1v1}, we sharpened all four $\Oh$-symmetric bounds of~\cite{Dostert2017} and~\cite{Putz2016,DostertThesis} at degree $30$ ($d=15$). Theorem~\ref{thm:main} strictly improves upon both the P\"utz/Dostert-dissertation translative bounds and the congruent baselines, with zero body inflation ($\alpha = 1$) and full machine-checkable exact $\Qfive$ witnesses.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+The maximum translative packing densities of the regular dodecahedron $K_{\mathrm{dod}}$ and the regular icosahedron $K_{\mathrm{ico}}$ in $\R^3$ satisfy
+\[
+  \delta_T(K_{\mathrm{dod}}) \;\le\; \DodBound,
+  \qquad
+  \delta_T(K_{\mathrm{ico}}) \;\le\; \IcoBound.
+\]
+\end{theorem}
+
+Table~\ref{tab:platonic} summarizes the state of certified translative upper bounds across all five Platonic solids, combining Theorem~\ref{thm:main} with~\cite{Houlberg2026D1v1} and comparing directly against Dostert et al.~\cite{Dostert2017} and P\"utz~\cite{Putz2016} (via Dostert's dissertation~\cite[Table~3.3]{DostertThesis}).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Platonic Solid & Sym. & Optimal $\delta_L(K)$ & Prior Transl.\ UB & \textbf{Certified $\delta_T(K)$} & Drop vs.\ Prior & Gap \\
+\midrule
+Cube & $\Oh$ & $1$ & $1$ (tiling) & $\mathbf{1}$ & --- & $100\%$ \\
+Tetrahedron $T$ & $T_d$ ($\Oh$ diff.) & $18/49 \approx 0.367346939$ & $0.368333384$~\cite{Putz2016,DostertThesis}$^*$ & $\mathbf{0.367565074}$~\cite{Houlberg2026D1v1} & $-0.000768310$ & $77.89\%$ \\
+Octahedron $K_{\mathrm{oct}}$ & $\Oh$ & $18/19 \approx 0.947368421$ & $0.972912750$~\cite{Dostert2017,DostertThesis} & $\mathbf{0.950481232}$~\cite{Houlberg2026D1v1} & $-0.022431518$ & $87.81\%$ \\
+\midrule
+\textbf{Dodecahedron} & $\Ih$ & $\frac{5+\sqrt{5}}{8} \approx 0.904508497$ & $0.918311372$~\cite{Putz2016,DostertThesis} & $\mathbf{\DodBound}$ & $\DodDropPutz$ & $\DodGapPutz$ \\
+\textbf{Icosahedron} & $\Ih$ & $\approx 0.836357445$~\cite{BetkeHenk2000} & $0.879603500$~\cite{Putz2016,DostertThesis} & $\mathbf{\IcoBound}$ & $\IcoDropPutz$ & $\IcoGapPutz$ \\
+\bottomrule
+\end{tabular}
+\caption{Certified translative packing upper bounds across all five Platonic solids against the sharpest prior translative bounds (Dostert et al.~\cite[Table~6]{Dostert2017} and P\"utz~\cite{Putz2016} via Dostert's dissertation~\cite[Table~3.3, p.~87]{DostertThesis}, which used body inflation $\alpha = 1.0001$ for $K_{\mathrm{dod}}$ and $\alpha = 1.0003$ for $K_{\mathrm{ico}}$; $^*$against the peer-reviewed bound $0.374568355$ of~\cite{Dostert2017}, \cite{Houlberg2026D1v1} drops $T$ by $-0.007003281$ and closes $96.98\%$ of the gap). Against the sharpest prior publicly archived congruent ($\mathrm{SE}(3)$) upper bounds ($0.936902555$~\cite{Houlberg2026Dod} and $0.893429405$~\cite{Houlberg2026Ico}, the latter $10^{-5}$ below the elementary inscribed-sphere bound $\approx 0.893439343$), Theorem~\ref{thm:main} drops $K_{\mathrm{dod}}$ by $\DodDropCong$ ($\DodGapClosed$ of gap) and $K_{\mathrm{ico}}$ by $\IcoDropCong$ ($\IcoGapClosed$ of gap). ``Gap'' reports $(\text{Prior} - \text{Ours}) / (\text{Prior} - \delta_L)$.}
+\label{tab:platonic}
+\end{table}
+
+\subsection{Key Mathematical and Algorithmic Innovations}
+Extending exact Cohn--Elkies translative certification from $\Oh$ (order $48$, monomial coordinates) to $\Ih$ (order $120$, irrational golden ratio $\phi = \frac{1+\sqrt{5}}{2}$) at degree $\DegFull$ ($d=\DegHalf$) introduces three structural obstructions that we resolve simultaneously:
+\begin{enumerate}
+  \item \textbf{Pure-$\Qfive$ polytope and irrep normalization:} Standard unit-circumradius normalizations of $K_{\mathrm{dod}}$ and $K_{\mathrm{ico}}$ introduce $\sqrt{3}$ and $\sqrt{5+\sqrt{5}}$, leaving $\Qfive$. By choosing integer/$\phi$ vertex coordinates $K_{\mathrm{dod},0}$ and $K_{\mathrm{ico},0}$ together with exact rational scaling $s \in \Q_{>0}$ in $\pi$-free coordinates $z = \sqrt{\pi}x$, every polytope facet, volume, squared circumradius, rotation matrix, irreducible representation, and polynomial coefficient lies strictly inside $\Qfive$, with zero extraneous radicals.
+  \item \textbf{Single-facet $1/120$ Coxeter $H_3$ Weyl chamber with zero body inflation ($\alpha = 1$):} Unlike the two-chart $\Oh$ geometry of~\cite{Houlberg2026D1v1}, every facet of $K_{\mathrm{dod}}$ and $K_{\mathrm{ico}}$ is dominated on the canonical $1/120$ fundamental cone $\calW_{\Ih} = \{z_1 \ge 0,\; z_3 \ge 0,\; z_2 \ge \phi^2 z_1 + \phi z_3\}$ by a \emph{single} active facet plane (Lemma~\ref{lem:single-facet}). This yields a single exact linear chart with zero body inflation ($\alpha = 1$) and tiny outer tail-sphere margins ($\DodRatio$ and $\IcoRatio$).
+  \item \textbf{Exact degree-weighted radial monomial tail-SOS absorption:} Because $\Ih \supset (\Z/2)^3$ contains all coordinate sign flips, every $\Ih$-invariant polynomial is a linear combination of even monomials $z_1^{2\beta_1} z_2^{2\beta_2} z_3^{2\beta_3} = (z^\beta)^2$. Absorbing the exact $\Qfive$ rounding residual of the tail-SOS identity by subtracting pure rational multiples $w_k \|z\|^{2k}$ from only the $A_g$ (even $k$) and $T_{1u}$ (odd $k$) blocks of $S_2$ requires \emph{zero} exact linear-system inversion, keeps all $\TotBlocksPerBody$ PSD witness matrices purely in $\Q$ (eliminating $\Qfive$ conjugate division and keeping Cholesky--Gershgorin bit-lengths $\le 144 \ll 500$), and produces an exact non-negative diagonal square remainder $\sum_\beta c_\beta (z^\beta)^2$ ($c_\beta \in \Qfive_{\ge 0}$).
+\end{enumerate}
+
+\section{Translative Cohn--Elkies Bound and Exact $\Qfive$ Geometry}
+
+We use the Fourier normalization $\widehat{f}(u) = \int_{\R^3} f(x) e^{-2\pi i \langle x, u\rangle}\,dx$. Since both $K_{\mathrm{dod}}$ and $K_{\mathrm{ico}}$ are centrally symmetric ($-K = K$), their difference bodies satisfy $D := K - K = 2K$. Writing $z = \sqrt{\pi} x$, $w = \sqrt{\pi} u$, $K_z = \sqrt{\pi} K$, and $D_z = 2 K_z$, the translative Cohn--Elkies theorem~\cite{CohnElkies2003,Dostert2017} states that any Schwartz function $f(x) = P(z) e^{-\|z\|^2}$ with $\widehat{f}(u) = \widehat{P}(w) e^{-\|w\|^2}$ satisfying $P(0) > 0$, $\widehat{P}(0) > 0$, $\widehat{P}(w) \ge 0$ on $\R^3$, and $P(z) \le 0$ for all $z \in \R^3 \setminus \interior(D_z)$ yields
+\begin{equation}\label{eq:ce-z}
+  \delta_T(K) \;\le\; \frac{\vol(K_z)}{\pi^{3/2}} \cdot \frac{P(0)}{\widehat{P}(0)}.
+\end{equation}
+
+\subsection{Pure-$\Qfive$ Polytope Models}
+Let $\phi := \frac{1+\sqrt{5}}{2} \in \Qfive$, so $\phi^2 = \phi + 1 = \frac{3+\sqrt{5}}{2}$, $\phi^{-1} = \phi - 1 = \frac{-1+\sqrt{5}}{2}$, and $\phi^3 = 2\phi + 1 = 2 + \sqrt{5}$.
+
+\begin{itemize}
+  \item \textbf{Regular Dodecahedron ($K_{\mathrm{dod},0}$):} Define $K_{\mathrm{dod},0}$ as the convex hull of the $20$ vertices $(\pm 1, \pm 1, \pm 1)$ and cyclic permutations of $(0, \pm \phi^{-1}, \pm \phi)$. Its edge length is $2\phi^{-1} = \sqrt{5}-1$, its squared circumradius is $3$, its $12$ facet inequalities are $|n \cdot y| \le \phi^2$ for $n \in \{(0,\phi,\pm 1), (\pm 1,0,\phi), (\phi,\pm 1,0)\}$, and its exact volume is $\frac{15+7\sqrt{5}}{4} (2\phi^{-1})^3 = 10 + 2\sqrt{5} \in \Qfive$. Scaling $K_z = s K_{\mathrm{dod},0}$ ($s = \DodS \in \Q$) gives $D_z = 2s K_{\mathrm{dod},0}$ with $\vol(K_z) = (10+2\sqrt{5}) s^3$, $R_{\mathrm{poly}}^2 = 12 s^2 \in \Q$, and outer tail radius squared $R_{\mathrm{tail}}^2 = \DodRTailSq \in \Q$ ($R_{\mathrm{tail}}/R_{\mathrm{poly}} \approx \DodRatio$, zero body inflation).
+  \item \textbf{Regular Icosahedron ($K_{\mathrm{ico},0}$):} Define $K_{\mathrm{ico},0}$ as the convex hull of the $12$ vertices given by cyclic permutations of $(0, \pm \phi, \pm 1)$. Its edge length is $2$, its squared circumradius is $\phi^2 + 1 = \frac{5+\sqrt{5}}{2}$, its $20$ facet inequalities are $|m \cdot y| \le \phi^2$ for $m \in \{(\pm 1,\pm 1,\pm 1)\} \cup \operatorname{cyc}\{(0,\pm\phi^{-1},\pm\phi)\}$ (equivalently $|(\phi m)\cdot y| \le \phi^3$), and its exact volume is $\frac{5(3+\sqrt{5})}{12} \cdot 2^3 = 10 + \frac{10}{3}\sqrt{5} \in \Qfive$. Scaling $K_z = s K_{\mathrm{ico},0}$ ($s = \IcoS \in \Q$) gives $D_z = 2s K_{\mathrm{ico},0}$ with $\vol(K_z) = (10 + \frac{10}{3}\sqrt{5}) s^3$, $R_{\mathrm{poly}}^2 = 2(5+\sqrt{5}) s^2 \in \Qfive$, and outer tail radius squared $R_{\mathrm{tail}}^2 = \IcoRTailSq \in \Q$ ($R_{\mathrm{tail}}/R_{\mathrm{poly}} \approx \IcoRatio$, zero body inflation).
+\end{itemize}
+
+\subsection{Exact $1/120$ Coxeter $H_3$ Weyl Chamber and Single Active Facet}
+
+\begin{lemma}[Single-Facet $1/120$ Fundamental Cone]\label{lem:single-facet}
+Let $\Ih \subset \mathrm{O}(3,\Qfive)$ be the full icosahedral symmetry group (order $120$) generated by the $60$-element rotation group $I$ of $K_{\mathrm{dod},0}$ and $-I_3$. Define the closed polyhedral cone
+\[
+  \calW_{\Ih} \;:=\; \{z \in \R^3 : z_1 \ge 0,\; z_3 \ge 0,\; z_2 \ge \phi^2 z_1 + \phi z_3\}.
+\]
+Then:
+\begin{enumerate}
+  \item $\calW_{\Ih}$ is a fundamental domain for $\Ih$ (i.e., $\bigcup_{g \in \Ih} g\,\calW_{\Ih} = \R^3$ with pairwise disjoint interiors), generated as a nonnegative cone by the three symmetry rays
+  \[
+    r_5 = (0, \phi, 1), \qquad r_3 = (\phi^{-1}, \phi, 0), \qquad r_2 = (0, 1, 0).
+  \]
+  \item On $\calW_{\Ih}$, the exterior $\R^3 \setminus \interior(D_z)$ is cut out by a \emph{single} active linear inequality:
+  \begin{align*}
+    \text{Dodecahedron:}\qquad & \phi z_2 + z_3 \;\ge\; 2\phi^2 s \;=\; (3 + \sqrt{5}) s, \\
+    \text{Icosahedron:}\qquad & z_1 + \phi^2 z_2 \;\ge\; 2\phi^3 s \;=\; (4 + 2\sqrt{5}) s.
+  \end{align*}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The three bounding half-spaces of $\calW_{\Ih}$ have inward unit normals $u_1 = (1,0,0)$, $u_2 = (0,0,1)$, and $u_3 = \frac{1}{2\phi}(-\phi^2, 1, -\phi)$ (since $\phi^4 + 1 + \phi^2 = 4\phi^2$). Their pairwise inner products are
+\[
+  \langle u_1, u_2 \rangle = 0 = -\cos\tfrac{\pi}{2}, \qquad
+  \langle u_1, u_3 \rangle = -\tfrac{\phi}{2} = -\cos\tfrac{\pi}{5}, \qquad
+  \langle u_2, u_3 \rangle = -\tfrac{1}{2} = -\cos\tfrac{\pi}{3}.
+\]
+The reflections in $u_1, u_2, u_3$ are symmetries of both $K_{\mathrm{dod},0}$ and $K_{\mathrm{ico},0}$: reflection in $u_1$ and $u_2$ negate $z_1$ and $z_3$, while reflection in $u_3$ is $S_{u_3} = I_3 - 2 u_3 u_3^T = -R'$, where
+\[
+  R' \;=\; \frac{1}{2}
+  \begin{pmatrix}
+    \phi^{-1} & -1 & \phi \\
+    -1 & -\phi & -\phi^{-1} \\
+    \phi & -\phi^{-1} & -1
+  \end{pmatrix}
+  \;\in\; I \qquad \bigl((R')^2 = I_3,\; \det R' = +1\bigr)
+\]
+is an explicit half-turn in the $60$-element rotation group $I \subset \Ih$. These three reflections generate the Coxeter group $H_3 \cong \Ih$ of order $120$, so $\calW_{\Ih}$ is a fundamental chamber. Direct substitution confirms that $r_5, r_3, r_2$ are the pairwise intersections of the three bounding planes.
+
+(2) Because every $z \in \calW_{\Ih}$ is a nonnegative linear combination of $r_5, r_3, r_2$, a facet normal $n^*$ maximizes $n \cdot z$ over all facet normals $n$ on $\calW_{\Ih}$ if and only if $n^* \cdot r_k \ge n \cdot r_k$ for $k \in \{5,3,2\}$. Since $z \ge 0$ componentwise on $\calW_{\Ih}$, only nonnegative normals can achieve the maximum:
+\begin{itemize}
+  \item For $K_{\mathrm{dod},0}$, the candidate normals are $n^*=(0,\phi,1)$, $n_a=(1,0,\phi)$, and $n_b=(\phi,1,0)$. Evaluating on $(r_5, r_3, r_2)$ gives $n^*\cdot r = (\phi^2+1,\, \phi^2,\, \phi)$, $n_a \cdot r = (\phi,\, \phi^{-1},\, 0)$, and $n_b \cdot r = (\phi,\, \phi^2,\, 1)$, so $n^* \cdot r_k \ge n \cdot r_k$ for all $k$.
+  \item For $K_{\mathrm{ico},0}$ (scaled by $\phi$ so support is $2\phi^3 s$), the nonnegative normals are $n^*=(1,\phi^2,0)$, $m_a=(\phi,\phi,\phi)$, $m_b=(0,1,\phi^2)$, and $m_c=(\phi^2,0,1)$. Evaluating on $(r_5, r_3, r_2)$ gives $n^*\cdot r = (\phi^3,\, 3\phi,\, \phi^2)$, $m_a\cdot r = (\phi^3,\, \phi+2,\, \phi)$, $m_b\cdot r = (\phi^3,\, \phi,\, 1)$, and $m_c\cdot r = (1,\, \phi,\, 0)$. Since $3\phi > \phi+2 > \phi$ and $\phi^2 > \phi > 1$, $n^*$ dominates every other facet normal identically on $\calW_{\Ih}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Exact $\Qfive$ $\Ih$ Harmonic--Laguerre Algebra and Tail-SOS}
+
+\subsection{Exact $\Qfive$ Rotation Group, Five Irreps, and Cauchy Harmonics}
+The $60$-element rotation group $I \subset \mathrm{SO}(3,\Qfive)$ is generated by the cyclic permutation $C(z_1,z_2,z_3) = (z_2,z_3,z_1)$, the diagonal half-turn $D_2 = \operatorname{diag}(1,-1,-1)$, and the icosahedral half-turn
+\[
+  R \;=\; \frac{1}{2}
+  \begin{pmatrix}
+    -1 & \phi & \phi^{-1} \\
+    \phi & \phi^{-1} & 1 \\
+    \phi^{-1} & 1 & -\phi
+  \end{pmatrix}
+  \in \mathrm{SO}(3,\Qfive).
+\]
+Its five real irreducible representations $A(1), T_1(3), T_2(3), G(4), H(5)$ are realized directly over $\Qfive$ with \emph{purely rational diagonal Schur metrics} $\Lambda_\pi$ satisfying $\rho_\pi(g)^T \Lambda_\pi^{-1} \rho_\pi(g) = \Lambda_\pi^{-1}$:
+\begin{itemize}
+  \item $A$ (trivial, $\Lambda_A = [1]$); $T_1(g) = g$ and its Galois conjugate $T_2(g) = \overline{g}$ ($\Lambda_{T_1} = \Lambda_{T_2} = I_3$);
+  \item $G$ (dim $4$, induced by the permutation action of $I$ on its $5$ inscribed orthonormal frames in the Helmert basis of $\{\sum x_i = 0\}$, with $\Lambda_G = \operatorname{diag}(1/2, 1/6, 1/12, 1/20)$);
+  \item $H$ (dim $5$, acting on traceless quadratics $[x^2-y^2, x^2+y^2-2z^2, xy, yz, zx]$ under the Fischer inner product, with $\Lambda_H = \operatorname{diag}(1/4, 1/12, 1, 1, 1)$).
+\end{itemize}
+Adjoining inversion $-I_3$ splits each irrep into even ($g$) and odd ($u$) parity, yielding the $10$ irreducible representations of $\Ih$.
+
+For each harmonic degree $l \in \{0,\dots,d\}$, we construct an exact rational Cauchy basis of $\operatorname{Harm}_l(\R^3)$ (dimension $2l+1$, seeded by $z^0$ and $z^1$ slices), compute exact $\Qfive$ generator actions $\pi_l(C), \pi_l(D_2), \pi_l(R)$, propagate to all $60$ elements via the BFS word tree, and apply exact $\Qfive$ Schur projectors $P_{a,0} = \frac{d_\pi}{60}\sum_{g\in I} \rho_\pi(g^{-1})_{0,a} \pi_l(g)$ followed by small invertible rational preconditioning matrices $T_{l,\pi} \in \mathrm{GL}_{m_{l,\pi}}(\Q)$ (stored verbatim in the certificate JSON so the verifier never needs numerical spherical quadrature). Tensoring each harmonic copy $h_{l,p,i}(w)$ with dyadic-scaled generalized Laguerre polynomials $\tilde{L}_{j,l}(\|w\|^2) := 2^{-\mathrm{exp}_{j,l}} L_j^{(l+1/2)}(\|w\|^2) \in \Q[\|w\|^2]$ ($2j+l \le d$) gives the symmetry-adapted basis of $\mathcal{P}_{\le d}(\R^3)$. At $d = \DegHalf$, the ten blocks of degree $d$ have sizes $[23, 17, 15, 34, 54]$ ($g$) and $[2, 44, 42, 40, 39]$ ($u$) (total dimension $310$), and those of degree $d-1=16$ have sizes $[23, 17, 15, 34, 54]$ ($g$) and $[1, 33, 31, 29, 27]$ ($u$) (total dimension $264$), giving $\TotBlocksPerBody$ PSD blocks and $\TotPivotsPerBody$ pivots per polytope ($60$ blocks and $1{,}768$ pivots total).
+
+For any family of symmetric rational positive-definite matrices $M = \{M_\pi\}$ ($M_\pi \in \Q^{m_\pi \times m_\pi}$), the $\Ih$-invariant Gram polynomial
+\[
+  \mathcal{G}(M; w) \;=\; \sum_{\pi \in \widehat{\Ih}} \sum_{r,s=1}^{m_\pi} (M_\pi)_{r,s}\, \tilde{L}_{j_r,l_r}(\|w\|^2)\,\tilde{L}_{j_s,l_s}(\|w\|^2) \sum_{i=1}^{d_\pi} (\Lambda_\pi)_i\, h_{p_r,i}(w)\, h_{p_s,i}(w)
+\]
+is an explicit sum of squares over $\R$ (hence $\mathcal{G}(M;w) \ge 0$ everywhere) and lies strictly in $\Qfive[w_1^2, w_2^2, w_3^2]^{\Ih}$ because $\Ih \supset (\Z/2)^3$ forces every odd-exponent monomial to vanish identically and Schur's lemma enforces $\Ih$-invariance whenever each harmonic copy is $\Ih$-equivariant and $\rho_\pi(g)^T \Lambda_\pi^{-1} \rho_\pi(g) = \Lambda_\pi^{-1}$.
+
+\subsection{$\pi$-Free Exact Fourier Transform and Radial Monomial Tail-SOS}
+Setting $\widehat{P}(w) := \mathcal{G}(W; w) \in \Qfive[w_1^2, w_2^2, w_3^2]$, the exact 1D inverse Fourier identity
+\[
+  \calF^{-1}\bigl[w^{2a} e^{-w^2}\bigr](z) \;=\; (-4)^{-a} H_{2a}(z)\, e^{-z^2}
+\]
+maps $\widehat{P}(w)$ tensor-wise to $P(z) \in \Qfive[z_1^2, z_2^2, z_3^2]^{\Ih}$ with \emph{zero factors of $\pi$}. Offline SDP optimization in Clarabel~\cite{Clarabel} (using an $O(1)$-normalized associated Legendre recurrence to avoid `lpmv` overflow at $l=34$, shifted-PSD dual cutting-plane separation, and spectral-headroom-weighted projection onto $(S_1,S_2)$) yields strictly positive-definite float64 blocks $W_\pi, S_{1,\pi}, S_{2,\pi}$, which we round to pure rational matrices with denominator $\mathrm{DEN} = \DenStr$.
+
+Let $Q_1(z) := \mathcal{G}(S_1; z)$ and $Q_2(z) := \mathcal{G}(S_2; z)$, and form the exact $\Qfive$ polynomial residual
+\[
+  r(z) \;:=\; -\Bigl(P(z) + (\|z\|^2 - R_{\mathrm{tail}}^2)\, Q_1(z) + Q_2(z)\Bigr) \;=\; \sum_{|\beta| \le d} r_\beta\, z_1^{2\beta_1} z_2^{2\beta_2} z_3^{2\beta_3} \;\in\; \Qfive[z_1^2, z_2^2, z_3^2].
+\]
+For each total degree $k \in \{0,\dots,d\}$, choosing a small non-negative dyadic rational $w_k \in \Q_{\ge 0}$ such that $c_\beta := w_{|\beta|} \frac{|\beta|!}{\beta_1!\beta_2!\beta_3!} + r_\beta \ge 0$ in exact $\Qfive$ for all $|\beta|=k$, we observe that $\|z\|^{2k} = \sum_{|\beta|=k} \frac{k!}{\beta!} (z^\beta)^2$ is a rank-$1$ exact rational Gram matrix $v_k v_k^T$ inside $A_g$ (for even $k$) or $T_{1u}$ (for odd $k$). Subtracting $\sum_{k=0}^d w_k v_k v_k^T$ from $S_2$ produces pure rational matrices $S_2^{\mathrm{new}}$ satisfying the exact identity
+\begin{equation}\label{eq:tail-sos-ih}
+  P(z) + (\|z\|^2 - R_{\mathrm{tail}}^2)\, Q_1(z) + \mathcal{G}(S_2^{\mathrm{new}}; z) + \sum_{|\beta| \le d} c_\beta (z^\beta)^2 \;\equiv\; 0 \qquad \text{in } \Qfive[z_1, z_2, z_3].
+\end{equation}
+Whenever $W_\pi, S_{1,\pi}, S_{2,\pi}^{\mathrm{new}} \succ 0$ and every $c_\beta \ge 0$ in $\Qfive$, we have $Q_1(z) \ge 0$, $\sum_\beta c_\beta (z^\beta)^2 \ge 0$, and $\mathcal{G}(S_2^{\mathrm{new}}; z) > 0$ everywhere (as the constant harmonic $1$ appears in $A_g$), proving $P(z) < 0$ for all $\|z\|^2 \ge R_{\mathrm{tail}}^2$.
+
+Positive-definiteness of every rational block $M_\pi \in \Q^{m_\pi \times m_\pi}$ is certified by \emph{two} independent exact-$\Q$ methods: (a) a low-bit-length shifted Cholesky plus strictly diagonally-dominant remainder certificate $M_\pi = S^{-2} R R^T + E$ with $E_{ii} > \sum_{j \ne i} |E_{ij}|$ (where float64 Cholesky serves solely as an untrusted oracle proposing the integer matrix $R$, and the strict diagonal dominance of $E$ is verified $100\%$ in exact $\Q$ with all entries $\le 144 \ll 500$ bits), and (b) full exact rational $LDL^T$ factorization verifying $L D L^T = M_\pi$ and $D_i > 0$ for every pivot.
+
+\section{Compact-Exterior Certification Lemmas and Proof of Theorem~\ref{thm:main}}
+
+Because $P(z) \in \Qfive[z_1^2,z_2^2,z_3^2]$, we convert it identically in $\Qfive$ into the dyadic even-Hermite polynomial basis $q_k(t) := H_{2k}(\sqrt{2}z)/D_{2k}$ ($t = z^2$, $D_n = 2^{\lfloor \frac{1}{2}\log_2(2^n n!)\rfloor}$), satisfying the exact IEEE-754 dyadic binary64 recurrence $q_0(t)=1$, $q_1(t)=\alpha_0 t - \beta_0$, $q_{k+1}(t)=(\alpha_k t - \beta_k) q_k(t) - \gamma_k q_{k-1}(t)$. Define the compact single-facet $1/120$ Weyl-chamber exterior
+\[
+  \Omega \;:=\; \bigl\{z \in \calW_{\Ih} : n^* \cdot z \ge H_{\mathrm{facet}},\; \|z\|^2 \le R_{\mathrm{tail}}^2\bigr\},
+\]
+where $n^* = (0,\phi,1)$, $H_{\mathrm{facet}} = (3+\sqrt{5})s$ for $K_{\mathrm{dod}}$ and $n^* = (1,\phi^2,0)$, $H_{\mathrm{facet}} = (4+2\sqrt{5})s$ for $K_{\mathrm{ico}}$.
+
+\begin{lemma}[Factored 3D Degree-2 Taylor-Model Enclosure]\label{lem:tm2}
+On a coordinate box $[z_{\mathrm{lo}}, z_{\mathrm{hi}}] \subset \R_{\ge 0}^3$, set $t_i = z_i^2 \in [t_{i,\mathrm{lo}}, t_{i,\mathrm{hi}}]$, midpoint $t_{i,0} = \frac{1}{2}(t_{i,\mathrm{lo}} + t_{i,\mathrm{hi}})$, radius $\delta t_i \ge \max(t_{i,\mathrm{hi}} - t_{i,0}, t_{i,0} - t_{i,\mathrm{lo}})$, and normalized coordinates $u_i = (t_i - t_{i,0})/\delta t_i \in [-1, 1]$. Under IEEE-754 hardware \texttt{FE\_UPWARD} directed rounding with gradual underflow active and zero FMA contraction:
+\begin{enumerate}
+  \item Recursively propagating 1D degree-$4$ interval Taylor models $q_k(t_i) \in \sum_{r=0}^4 c_{k,r} u_i^r + [-r_k, r_k]$ and truncating degrees $3$--$4$ into $r_k^{(2)} := r_k + |c_{k,3}| + |c_{k,4}|$ produces valid 1D degree-$2$ models $Q_i[k]$.
+  \item Contracting $P(z) = \sum_{k_1+k_2+k_3 \le d} c_{k_1,k_2,k_3} q_{k_1}(t_1) q_{k_2}(t_2) q_{k_3}(t_3)$ via nested $(k_1,k_2)$-factored 2D and 3D degree-$2$ Taylor multiplication—folding every degree-$3$ and degree-$4$ product term and cross-remainder into $P.\mathrm{rem}$ with outward rounding—yields a quadratic polynomial $P_2(u)$ with interval coefficients and remainder $P.\mathrm{rem} \ge 0$ such that $P(z) \le P_2(u) + P.\mathrm{rem}$ for all $z \in [z_{\mathrm{lo}}, z_{\mathrm{hi}}]$.
+  \item For any interval linear/quadratic pair $(L_{\mathrm{iv}}, Q_{\mathrm{iv}})$ and $L = |L_{\mathrm{iv}}|_{\mathrm{hi}}$, $Q = Q_{\mathrm{iv}}.\mathrm{hi}$, the routine \texttt{bound\_1d\_quad\_on\_unit} returns an upper bound on $\max_{u \in [-1,1]}(a u + b u^2)$ over $a \in L_{\mathrm{iv}}$, $b \in Q_{\mathrm{iv}}$: namely $L + Q$ if $Q \ge 0$; $L - M$ (with $M = -Q > 0$) if $2M \le L$; and $\min(L, L^2/(4M))$ if $2M > L$. Summing $P.c_0.\mathrm{hi}$, the three 1D quadratic bounds, $|P.c_{12}|_{\mathrm{hi}} + |P.c_{13}|_{\mathrm{hi}} + |P.c_{23}|_{\mathrm{hi}}$, and $P.\mathrm{rem}$ under \texttt{FE\_UPWARD} yields a valid upper bound on $\max_{[z_{\mathrm{lo}}, z_{\mathrm{hi}}]} P(z)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Parts (1) and (2) follow immediately from outward interval arithmetic and $|u_i| \le 1$, since every dropped monomial $u_1^{e_1} u_2^{e_2} u_3^{e_3}$ has magnitude at most $1$ and its coefficient interval magnitude upper bound is added upward into the remainder. For part (3), since $a u + b u^2 \le L |u| + Q u^2$ on $[-1,1]$, if $Q \ge 0$ the maximum on $[0,1]$ occurs at $|u|=1$ with value $L + Q$; if $Q = -M < 0$, the concave parabola $L r - M r^2$ on $[0,1]$ attains its maximum at $r=1$ (value $L - M$) when $L/(2M) \ge 1$, and at the interior vertex $r = L/(2M) \in [0,1)$ (value $L^2/(4M) \le L$) when $2M > L$. Outward rounding of each operation preserves the inequality.
+\end{proof}
+
+\begin{lemma}[Weighted Tangent-Lagrange Facet Relaxation]\label{lem:tangent-lagrange}
+Let $z \in [z_{\mathrm{lo}}, z_{\mathrm{hi}}] \subset \R_{\ge 0}^3$ satisfy $n^* \cdot z \ge h_{\mathrm{lo}}$ where $n^*_i \ge 0$. For each $i$ with $n^*_i > 0$ and $z_{\mathrm{hi},i} > 0$, choose any midpoint $s_{0,i} > 0$ and set $\beta_i = (s_{0,i}^2 + t_{i,0})/(2 s_{0,i})$ and $\alpha_i = \delta t_i / (2 s_{0,i})$. Then for every $\lambda \ge 0$,
+\[
+  P(z) \;\le\; P(z) + \lambda (n^* \cdot z - h_{\mathrm{lo}})
+  \;\le\; P(z) + \lambda\Bigl(\sum_{i=1}^3 n^*_i \beta_i - h_{\mathrm{lo}}\Bigr) + \sum_{i=1}^3 (\lambda n^*_i \alpha_i)\, u_i.
+\]
+Consequently, adding the outward interval enclosures of $\lambda(\sum n^*_i \beta_i - h_{\mathrm{lo}})$ and $\lambda n^*_i \alpha_i$ to $P.c_0$ and $P.c_i$ prior to Lemma~\ref{lem:tm2}(3) yields a valid upper bound on $\max\{P(z) : z \in [z_{\mathrm{lo}}, z_{\mathrm{hi}}],\; n^* \cdot z \ge h_{\mathrm{lo}}\}$.
+\end{lemma}
+
+\begin{proof}
+By concavity of $t \mapsto \sqrt{t}$ on $[0, \infty)$, the tangent line at $s_{0,i}^2 > 0$ globally upper-bounds the square root: $z_i = \sqrt{t_i} \le s_{0,i} + (t_i - s_{0,i}^2)/(2 s_{0,i}) = \beta_i + \alpha_i u_i$ (and if $z_{\mathrm{lo},i} = z_{\mathrm{hi},i} = 0$, then $z_i = 0$ identically). Since $\lambda \ge 0$ and $n^*_i \ge 0$, multiplying by $\lambda n^*_i$ and summing over $i$ gives $0 \le \lambda(n^* \cdot z - h_{\mathrm{lo}}) \le \lambda(\sum n^*_i \beta_i - h_{\mathrm{lo}}) + \sum (\lambda n^*_i \alpha_i) u_i$.
+\end{proof}
+
+\begin{lemma}[Conservative Single-Facet Chart and Exact \texttt{\_\_int128} Coverage]\label{lem:coverage}
+Parameterize $\Omega$ by $(h, z_1, z_3)$ where $h = n^* \cdot z$. Let $N_1 = \sqrt{1+\phi^2} = \sqrt{(5+\sqrt{5})/2}$ and $N_2 = \sqrt{1+\phi^4} = \sqrt{(9+3\sqrt{5})/2}$ (hardware-enclosed in \texttt{CERT\_N1} and \texttt{CERT\_N2}). Then $\Omega$ maps into the single root box certified by \texttt{build\_root\_charts}:
+\[
+  B_{\mathrm{root}} \;=\; \bigl[H_{\mathrm{facet},\mathrm{lo}},\; \|n^*\|_{\mathrm{hi}} R_{\mathrm{tail},\mathrm{hi}}\bigr]
+  \times \bigl[0,\; R_{\mathrm{tail},\mathrm{hi}} / N_{2,\mathrm{lo}}\bigr]
+  \times \bigl[0,\; R_{\mathrm{tail},\mathrm{hi}} / N_{1,\mathrm{lo}}\bigr],
+\]
+where every outward-rounded inequality in \texttt{box\_\allowbreak to\_\allowbreak ih\_\allowbreak weyl\_\allowbreak zbox} is conservative: if \texttt{box\_\allowbreak to\_\allowbreak ih\_\allowbreak weyl\_\allowbreak zbox} returns \texttt{false} on a sub-box $b \subset B_{\mathrm{root}}$, then $b \cap \Omega = \emptyset$; otherwise every $z \in b \cap \Omega$ lies in $[z_{\mathrm{lo}}, z_{\mathrm{hi}}]$ and satisfies $n^* \cdot z \ge b.l[0]$. Furthermore, splitting any box at a strictly interior midpoint $l_a < m < u_a$ conserves the dyadic \texttt{\_\_int128} weight $2^{64 - \mathrm{depth}}$ (for $\mathrm{depth} \le 62$), so \texttt{total\_\allowbreak mass == 2\textasciicircum 64} with zero failed leaves proves that the accepted leaves form a finite closed cover of $B_{\mathrm{root}}$.
+\end{lemma}
+
+\begin{proof}
+For any $z \in \Omega$, Cauchy--Schwarz gives $h = n^* \cdot z \le \|n^*\|\,\|z\| \le \|n^*\|_{\mathrm{hi}} R_{\mathrm{tail},\mathrm{hi}}$ (with $\|n^*\| = N_1$ for $K_{\mathrm{dod}}$ and $\|n^*\| = N_2$ for $K_{\mathrm{ico}}$). Since $z \in \calW_{\Ih}$ satisfies $z_1 \ge 0$, $z_3 \ge 0$, and $z_2 \ge \phi^2 z_1 + \phi z_3$, we have $z_2 \ge \phi^2 z_1$, giving $(1+\phi^4) z_1^2 \le z_1^2 + z_2^2 \le \|z\|^2 \le R_{\mathrm{tail}}^2$ and hence $z_1 \le R_{\mathrm{tail}}/N_2 \le R_{\mathrm{tail},\mathrm{hi}} / N_{2,\mathrm{lo}}$; similarly $z_2 \ge \phi z_3$ gives $(1+\phi^2) z_3^2 \le z_2^2 + z_3^2 \le \|z\|^2 \le R_{\mathrm{tail}}^2$ and hence $z_3 \le R_{\mathrm{tail}}/N_1 \le R_{\mathrm{tail},\mathrm{hi}} / N_{1,\mathrm{lo}}$. Inside \texttt{box\_to\_ih\_weyl\_zbox}, solving $z_2 = \phi^{-1}(h - z_3)$ (for $K_{\mathrm{dod}}$) or $z_2 = \phi^{-2}(h - z_1)$ (for $K_{\mathrm{ico}}$), intersecting with $\phi^2 z_1 + \phi z_3 \le z_2 \le R_{\mathrm{tail}}$, tightening $z_1, z_3$ from $z_2$, and pruning only when $z_{i,\mathrm{lo}} > z_{i,\mathrm{hi}}$ or $z_{1,\mathrm{lo}}^2 + z_{2,\mathrm{lo}}^2 + z_{3,\mathrm{lo}}^2 > R_{\mathrm{tail},\mathrm{hi}}^2$ uses outward rounding at every step, so no point of $b \cap \Omega$ is ever excluded. Finally, binary subdivision halves the integer weight $2^{64-d} = 2^{64-(d+1)} + 2^{64-(d+1)}$ with zero remainder for $d \le 62$, so equality of summed leaf mass with $2^{64}$ guarantees exact partition coverage of $B_{\mathrm{root}}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $K \in \{K_{\mathrm{dod}}, K_{\mathrm{ico}}\}$ and its certified degree-$34$ ($d=17$) witness from the verification bundle.
+\begin{enumerate}
+  \item \emph{Non-negativity of $\widehat{f}$:} By Gate~2 of \texttt{verify\_exact\_ih.py}, the $60$-element group $I$, its five irreps with positive diagonal Schur metrics $\Lambda_\pi$, the invertible rational preconditioning $T_{l,\pi}$, and exact generator equivariance of all harmonic copies are verified in exact $\Qfive$; by Gate~3, all $30$ rational matrices $W_\pi, S_{1,\pi}, S_{2,\pi}^{\mathrm{new}}$ ($884$ pivots) are strictly positive definite via both exact-$\Q$ shifted Cholesky--Gershgorin ($\le 144$ bits) and exact-$\Q$ $LDL^T > 0$. Hence $\widehat{P}(w) = \mathcal{G}(W; w) \ge 0$ for all $w \in \R^3$, so $\widehat{f}(u) = \widehat{P}(\sqrt{\pi} u) e^{-\pi \|u\|^2} \ge 0$, with $\widehat{P}(0) > 0$ verified in Gate~4.
+  \item \emph{Fourier pairing and $\Ih$-invariance:} By Gate~4, $P(z) = \calF^{-1}[\widehat{P}(\sqrt{\pi}\cdot)e^{-\pi\|\cdot\|^2}](z/\sqrt{\pi}) e^{\|z\|^2}$ matches \texttt{p\_even\_mon\_Q5} identically in $\Qfive$ with $P(0) > 0$ (independently cross-checked by $58^3$-node complex Gauss--Hermite quadrature to $\le \QuadMaxErr$), and $P$ is $\Ih$-invariant by Gate~2 (Schur's lemma), cross-checked in Gate~5.
+  \item \emph{Unbounded tail negativity ($\|z\|^2 \ge R_{\mathrm{tail}}^2$):} By Gate~6, the exact $\Qfive$ polynomial identity~\eqref{eq:tail-sos-ih} holds identically with every monomial-square coefficient $c_\beta \ge 0$ verified via exact integer squares ($A^2$ vs.\ $5B^2$). Since $Q_1(z) \ge 0$, $\sum c_\beta (z^\beta)^2 \ge 0$, and $\mathcal{G}(S_2^{\mathrm{new}}; z) > 0$ everywhere, $P(z) < 0$ for all $\|z\|^2 \ge R_{\mathrm{tail}}^2$.
+  \item \emph{Compact exterior negativity ($z \in \R^3 \setminus \interior(D_z),\; \|z\|^2 \le R_{\mathrm{tail}}^2$):} By $\Ih$-invariance of $P$ and $D_z$ together with Lemma~\ref{lem:single-facet}, it suffices to certify $P(z) < 0$ on $\Omega$. By Gate~1 and Gate~7 of \texttt{verify\_\allowbreak exact\_\allowbreak ih.py}, the C++17 header contains exact outward binary64 enclosures of all $1{,}140$ even-Hermite coefficients of $P$ and all $12$ $\Qfive$ geometry constants (additionally hardware-validated directly against exact integers $5$, $20$, $45$, $s_{\mathrm{num}}, s_{\mathrm{den}}, R_{\mathrm{tail},\mathrm{num}}^2, R_{\mathrm{tail},\mathrm{den}}^2$, and $R_{\mathrm{tail}}^2 > R_{\mathrm{poly}}^2$ at startup in \texttt{certify\_\allowbreak ih\_\allowbreak 3d.cpp}). By Lemmas~\ref{lem:tm2}--\ref{lem:coverage}, the zero-FMA \texttt{FE\_\allowbreak UPWARD} execution of \texttt{certify\_\allowbreak ih\_\allowbreak 3d.cpp} (verified with \texttt{tree\_\allowbreak ok=1}, \texttt{gradual\_\allowbreak underflow\_\allowbreak ok=1}, and strictly negative \texttt{worst\_\allowbreak ub} under both Apple Clang~17 and GNU GCC~15.2.0) proves $P(z) < 0$ on all of $\Omega$.
+  \item \emph{Density ceiling:} Combining items (1)--(4) with~\eqref{eq:ce-z} and Gate~8 (exact Machin $\pi_{3/2,\mathrm{lo}}^2 < \pi_{\mathrm{lo}}^3$, exact positive bracket $s_{5,\mathrm{lo}}^2 < 5 < s_{5,\mathrm{hi}}^2$, exact $\vol(K_z) \in \Qfive$, and exact upward $9$-digit rational ceiling) yields $\delta_T(K_{\mathrm{dod}}) \le \DodBound$ and $\delta_T(K_{\mathrm{ico}}) \le \IcoBound$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\section{Independent Verification Suite and Audit Summary}
+
+\subsection{Layer 1: Zero-Dependency Exact $\Qfive$ Verifier and $\QuadOrder^3$ Quadrature Cross-Check}
+The standalone Python standard-library script \texttt{verify\_exact\_ih.py} (zero external packages; rejecting \texttt{-O}/\texttt{-OO} and duplicate JSON keys) executes all eight gates above. Two minor numerical helpers appear strictly outside the proof-critical decision path: \texttt{math.lgamma} selects the deterministic integer dyadic scaling exponents $\mathrm{exp}_{j,l} \in \Z$ defining the scaled Laguerre basis (shared identically between construction and exact verification), and a float64 Cholesky routine proposes the integer witness matrix $R \in \Z^{m \times m}$ whose strict diagonal dominance remainder $E = M - S^{-2} R R^T$ is verified $100\%$ in exact $\Q$. Every algebraic decision, sign test ($A^2$ vs.\ $5B^2$), $LDL^T$ factorization, Fourier transform, tail-SOS identity, header grammar/enclosure check (failing closed if \texttt{gen\_ih\_headers.py} is missing), and density ceiling runs strictly in exact integer/rational arithmetic.
+
+As a numerical cross-check of the Fourier algebra, \texttt{verify\_\allowbreak quadrature\_\allowbreak ih.py} imports the symmetry-adapted basis builder (\texttt{harm\_\allowbreak copies}, \texttt{lag\_\allowbreak scaled}, \texttt{irreps}) from \texttt{verify\_\allowbreak exact\_\allowbreak ih.py} to evaluate $\widehat{P}(w)$ directly from \texttt{W\_\allowbreak int} on a $\QuadOrder^3 = \QuadNodes$-node real-axis Gauss--Hermite grid---completely independent of \texttt{H\_\allowbreak prod}, \texttt{FT\_\allowbreak 1d}, \texttt{expand\_\allowbreak gram\_\allowbreak exact\_\allowbreak q5}, and the even-Hermite conversion---using full complex exponentials $e^{2i z\cdot w}$ (assuming no parity). Across all $8$ test points per body, $\min_{\mathrm{grid}} \widehat{P} \ge \QuadMinG$, $\max|\operatorname{Im} f_{\mathrm{quad}}| \le 1.23 \times 10^{-17}$, and $\max|f_{\mathrm{quad}} - f_{\mathrm{cert}}| \le \QuadMaxErr$ (five orders of magnitude below the enforced $10^{-10}$ gate).
+
+\subsection{Layer 2: Zero-FMA Hardware \texttt{FE\_UPWARD} C++17 Certifier and Dual-Compiler Parity}
+The standalone certifier \texttt{certify\_\allowbreak ih\_\allowbreak 3d.cpp} compiles with \texttt{-O3} \texttt{-std=c++17} \texttt{-Wall} \texttt{-Wextra} \texttt{-Werror} \texttt{-frounding-math} \texttt{-ffp-contract=off} \texttt{-pthread} under both Apple Clang~17.0.0 and GNU GCC~15.2.0 with zero warnings and zero FMA instructions (verified by \texttt{audit\_\allowbreak fma.py} disassembly and \texttt{nm -u}). At startup it validates all $12$ $\Qfive$ geometry intervals directly against the exact integers $5$, $20$, $45$, \texttt{CERT\_\allowbreak S\_\allowbreak NUM}, \texttt{CERT\_\allowbreak S\_\allowbreak DEN}, \texttt{CERT\_\allowbreak R2\_\allowbreak TAIL\_\allowbreak NUM}, and \texttt{CERT\_\allowbreak R2\_\allowbreak TAIL\_\allowbreak DEN}, plus the exact integer inequality $R_{\mathrm{tail}}^2 > R_{\mathrm{poly}}^2$. Per-thread \texttt{FE\_\allowbreak UPWARD}, integer-bit \texttt{gradual\_\allowbreak underflow\_\allowbreak ok()} (\texttt{DAZ}/\texttt{FTZ} rejection), exact \texttt{\_\_int128} coverage (\texttt{tree\_\allowbreak ok=1}), external \texttt{\#include} soundness harnesses (\texttt{test\_\allowbreak soundness\_\allowbreak ih.cpp}, exercising production \texttt{leaf\_\allowbreak ub\_\allowbreak accepts}, $25{,}600$ TM2 points, and coverage on both root and depth-$4$ subdivided partitions), and all $48$ targeted adversarial negative controls on \texttt{arm64} in \texttt{test\_\allowbreak negative\_\allowbreak controls\_\allowbreak ih.py} (\texttt{x86\_64} skips only the AArch64-specific \texttt{fcmla.2d} binary check; covering header grammar and enclosures, critical $\Qfive$ geometry constants including inflated \texttt{CERT\_\allowbreak H\_\allowbreak FACET} and jointly shrunk \texttt{CERT\_\allowbreak R2\_\allowbreak TAIL} and \texttt{CERT\_\allowbreak R\_\allowbreak TAIL}, exact $LDL^T$ and Gershgorin checks plus float Cholesky pre-check, Fourier reconstruction, Gate~5 cyclic invariance, tail-SOS, even-Hermite round-trip, release-pin and Gate~8 Machin, $\sqrt{5}$, volume, and ceiling checks, FMA disassembly, corrupted and \texttt{DIAGNOSTIC} logs, Python \texttt{-O}, and duplicate JSON keys) pass fail-closed on both compilers. Both compilers reproduce identical leaf counts, depths, and exact $53$-bit IEEE-754 hex-float worst upper bounds (\texttt{-0x1.1e8c8431f8ep-24} for $K_{\mathrm{dod}}$ and \texttt{-0x1.55bbf068818f8p-19} for $K_{\mathrm{ico}}$; Table~\ref{tab:verification} reports conservative toward-zero $4$-digit decimals).
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Body ($d=\DegHalf$) & Bound $\le$ & Gersh.\ (bits) & $LDL^T$ min & Eval/Geom & Depth & Worst UB (ms) \\
+\midrule
+Dodecahedron & $\DodBound$ & $\DodMinGersh$ ($\DodMaxBits$) & $\DodMinLdlt$ & $\DodLeavesEval$/$\DodLeavesGeom$ & $\DodMaxDepth$ & $\DodWorstUb$ ($\DodWallMs$) \\
+Icosahedron & $\IcoBound$ & $\IcoMinGersh$ ($\IcoMaxBits$) & $\IcoMinLdlt$ & $\IcoLeavesEval$/$\IcoLeavesGeom$ & $\IcoMaxDepth$ & $\IcoWorstUb$ ($\IcoWallMs$) \\
+\bottomrule
+\end{tabular}
+\caption{Exact $\Qfive$ positive-definiteness margins and zero-FMA hardware \texttt{FE\_UPWARD} C++17 3D branch-and-bound metrics (4 CPU threads, Apple Clang~17; GNU GCC~15.2.0 reproduces identical leaf counts, depths, and $53$-bit hex-float \texttt{worst\_ub\_hex} values with \texttt{tree\_ok=1} and \texttt{gradual\_underflow\_ok=1}; worst upper bounds rounded conservatively toward zero).}
+\label{tab:verification}
+\end{table}
+
+\subsection{Verification Bundle Provenance and Reproducibility}
+All scripts, exact $\Qfive$ JSON certificates, canonical ASCII headers, C++17 source, negative controls, and archived dual-compiler logs are packaged in the self-contained RC1 verification bundle (\texttt{SHA256SUMS.txt}, verified by \texttt{make verify-release}; public Zenodo/GitHub archival DOIs will be assigned upon final release freeze). Core RC1 cryptographic SHA-256 digests:
+\begin{itemize}
+  \item \texttt{certs/cert\_dodecahedron\_ih\_d17.json}:\\
+        \texttt{\footnotesize 6b3f16349c3575ea9ba242d54e68b92d3634b38a9fe5b2846b25dc97f60b524f}
+  \item \texttt{certs/cert\_icosahedron\_ih\_d17.json}:\\
+        \texttt{\footnotesize 3c950af0fe447ff28e86b13d39fe1f2287a44e5dfad8f9f8bebb37badad2bf86}
+  \item \texttt{verify\_exact\_ih.py}:\\
+        \texttt{\footnotesize d0f065c25433dfbbc38a37adc7f82300ac42ea2a4cdda2e7e1c7c7e9d54c5284}
+  \item \texttt{certify\_ih\_3d.cpp}:\\
+        \texttt{\footnotesize 06b4007d1950383be093ff031bbb18624030333ebbdc72117d4431220c8320e6}
+\end{itemize}
+
+\section*{Acknowledgments and AI Assistance Disclosure}
+This work was conducted at Ainders Math Lab with substantial AI assistance (including large language models used for mathematical formulation, $\Qfive$ representation-theoretic software engineering, C++17 directed-rounding implementation, manuscript drafting, and independent adversarial code/proof auditing). Every mathematical claim rests solely on the deterministic, machine-checkable exact $\Qfive$ certificates and independently reproducible dual-compiler verification bundle accompanying this paper.
+
+{\raggedright
+\begin{thebibliography}{10}
+
+\bibitem{BetkeHenk2000}
+U.~Betke and M.~Henk, \emph{Densest lattice packings of $3$-polytopes}, Comput.\ Geom.\ \textbf{16} (2000), no.~3, 157--186.
+
+\bibitem{Clarabel}
+P.~J.~Goulart and Y.~Chen, \emph{Clarabel: An interior-point solver for conic programs with quadratic objectives}, arXiv:2405.12762 (2024).
+
+\bibitem{CohnElkies2003}
+H.~Cohn and N.~Elkies, \emph{New upper bounds on sphere packings I}, Ann.\ of Math.\ (2) \textbf{157} (2003), no.~2, 689--714.
+
+\bibitem{Dostert2017}
+M.~Dostert, C.~Guzm\'an, F.~M.~de Oliveira Filho, and F.~Vallentin, \emph{New upper bounds for the density of translative packings of three-dimensional convex bodies with tetrahedral symmetry}, Discrete Comput.\ Geom.\ \textbf{58} (2017), no.~2, 449--481.
+
+\bibitem{DostertThesis}
+M.~M.~Dostert, \emph{Geometric Packings of Non-Spherical Shapes}, Ph.D.\ dissertation, Universit\"at zu K\"oln (2017).
+
+\bibitem{Groemer1962}
+H.~Groemer, \emph{\"Uber die dichteste gitterf\"ormige Lagerung kongruenter Tetraeder}, Monatsh.\ Math.\ \textbf{66} (1962), 12--15.
+
+\bibitem{Houlberg2026Ico}
+A.~Houlberg, \emph{A certified upper bound on the congruent packing density of regular icosahedra via Flyspeck free slack}, Zenodo (2026), \texttt{doi:10.5281/zenodo.25340470}.
+
+\bibitem{Houlberg2026Dod}
+A.~Houlberg, \emph{A Zero-Inflation Certified Upper Bound $\delta_{\mathrm{pack}}(D) \le 0.936902555$ for Congruent Packings of Regular Dodecahedra in $\R^3$}, Zenodo (2026), \texttt{doi:10.5281/zenodo.25448104}.
+
+\bibitem{Houlberg2026D1v1}
+A.~Houlberg, \emph{Computer-assisted upper bounds for translative packings of three-dimensional Platonic and Archimedean polytopes}, Zenodo (2026), \texttt{doi:10.5281/zenodo.25494357}, \texttt{aiXiv:2612.08218}.
+
+\bibitem{Hoylman1970}
+D.~J.~Hoylman, \emph{The densest lattice packing of tetrahedra}, Bull.\ Amer.\ Math.\ Soc.\ \textbf{76} (1970), 135--137.
+
+\bibitem{Minkowski1904}
+H.~Minkowski, \emph{Dichteste gitterf\"ormige Lagerung kongruenter K\"orper}, Nachr.\ Ges.\ Wiss.\ G\"ottingen Math.-Phys.\ Kl.\ (1904), 311--355.
+
+\bibitem{Putz2016}
+A.~P\"utz, \emph{Translative packings of convex bodies and finite reflection groups}, Master's thesis, Universit\"at zu K\"oln (2016).
+
+\bibitem{TorquatoJiao2009}
+S.~Torquato and Y.~Jiao, \emph{Dense packings of the Platonic and Archimedean solids}, Nature \textbf{460} (2009), 876--879.
+
+\bibitem{Xiang2026}
+C.~Xiang, \emph{A Certified $\mathrm{SE}(3)$ Harmonic-Analysis Upper Bound for Congruent Packings of Regular Dodecahedra in $\R^3$}, Zenodo (2026), \texttt{doi:10.5281/zenodo.25117155}, \texttt{aiXiv:2612.04086}.
+
+\end{thebibliography}
+}
+
+\end{document}

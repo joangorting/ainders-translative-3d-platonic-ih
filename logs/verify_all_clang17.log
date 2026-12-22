@@ -1,0 +1,207 @@
+
+>>> [0. Compiler Version] clang++ --version
+Apple clang version 17.0.0 (clang-1700.6.3.2)
+Target: arm64-apple-darwin25.2.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+
+>>> [1. Exact Q(sqrt(5)) Verifier (dodecahedron)] python3.14 -I verify_exact_ih.py cert_dodecahedron_ih_d17.json cert_dodecahedron_ih_d17.h
+[EXACT Q(sqrt(5)) PASS 8/8] dodecahedron (d=17, deg=34, DEN=10000000000000000): bound<=0.916947660 | blocks=30 pivots=884 | Gersh_min=+2.86e-08 (max_bits=144<=500) | LDL^T_min=+9.78e-08 | TailSOS_c>=0 (1140 pos) | crit_max=-1.14e-03
+
+>>> [1. Exact Q(sqrt(5)) Verifier (icosahedron)] python3.14 -I verify_exact_ih.py cert_icosahedron_ih_d17.json cert_icosahedron_ih_d17.h
+[EXACT Q(sqrt(5)) PASS 8/8] icosahedron (d=17, deg=34, DEN=10000000000000000): bound<=0.876596307 | blocks=30 pivots=884 | Gersh_min=+1.94e-08 (max_bits=144<=500) | LDL^T_min=+4.89e-08 | TailSOS_c>=0 (1140 pos) | crit_max=-5.25e-04
+
+>>> [2. Gauss-Hermite Quadrature Cross-Check (dodecahedron)] python3 -I -B verify_quadrature_ih.py cert_dodecahedron_ih_d17.json
+[IH QUADRATURE CROSS-CHECK PASS] dodecahedron (d=17, Q=58^3=195112 nodes, Python 3.12.12, NumPy 2.4.2): min(g_hat_grid)=+1.245e-02 (gate >= -1e-10), max|Im|=1.23e-17, max|f_quad - f_cert|=1.332e-15 (gate < 1e-10 across 8 points)!
+
+>>> [2. Gauss-Hermite Quadrature Cross-Check (icosahedron)] python3 -I -B verify_quadrature_ih.py cert_icosahedron_ih_d17.json
+[IH QUADRATURE CROSS-CHECK PASS] icosahedron (d=17, Q=58^3=195112 nodes, Python 3.12.12, NumPy 2.4.2): min(g_hat_grid)=+1.585e-04 (gate >= -1e-10), max|Im|=1.06e-17, max|f_quad - f_cert|=5.551e-16 (gate < 1e-10 across 8 points)!
+
+>>> [3. Zero-FMA Disassembly + Symbol-Table Self-Test] python3.14 -I -S -B audit_fma.py --test
+instructions 1 FP mul 1 undecoded 0 FMA candidates 0 []
+instructions 1 FP mul 1 undecoded 0 FMA candidates 0 []
+instructions 1 FP mul 1 undecoded 0 FMA candidates 0 []
+instructions 1 FP mul 1 undecoded 0 FMA candidates 0 []
+instructions 4 FP mul 1 undecoded 0 FMA candidates 0 []
+instructions 2 FP mul 1 undecoded 0 FMA candidates 0 []
+undefined symbols checked 8 FMA imports 0 []
+instructions 0 FP mul 0 undecoded 0 FMA candidates 0 []
+instructions 1 FP mul 0 undecoded 0 FMA candidates 0 []
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmadd132pd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmadd213sd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmsub231pd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfnmadd132sd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfnmsub231ss']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmaddsub213pd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmsubadd132pd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmaddpd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmsubsd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfcmaddcph']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfcmaddcsh']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmaddcph']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmaddcsh']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmadd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmsub']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fnmadd']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fnmsub']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmla']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmla.2d']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmls']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmls.2d']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmlal']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fcmla']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fcmla.2d']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['bfmla']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['bfmlalb']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmmla']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['bfmmla']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmopa']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmops']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmad']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmsb']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fnmad']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fnmsb']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['xvmaddadp']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['xvnmaddmdp']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['xsmaddadp']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['xsnmsubmdp']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['madbr']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['msdb']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['wfmadb']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['wfnmsdb']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fmadd.d']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['fnmsub.d']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmacc.vv']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfnmacc.vf']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfmsac.vv']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfnmsac.vf']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfwmacc.vv']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['vfwnmsac.vv']
+instructions 1 FP mul 1 undecoded 1 FMA candidates 0 []
+instructions 1 FP mul 1 undecoded 1 FMA candidates 0 []
+instructions 1 FP mul 1 undecoded 1 FMA candidates 0 []
+instructions 1 FP mul 1 undecoded 1 FMA candidates 0 []
+instructions 1 FP mul 1 undecoded 1 FMA candidates 0 []
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+instructions 2 FP mul 1 undecoded 0 FMA candidates 1 ['call:fma']
+undefined symbols checked 1 FMA imports 1 ['_fma']
+undefined symbols checked 1 FMA imports 1 ['_fmaf']
+undefined symbols checked 1 FMA imports 1 ['_fmal']
+undefined symbols checked 1 FMA imports 1 ['_fmaf64']
+undefined symbols checked 1 FMA imports 1 ['_f32fmaf64']
+undefined symbols checked 1 FMA imports 1 ['_fmaf32x']
+undefined symbols checked 1 FMA imports 1 ['_dfma']
+undefined symbols checked 1 FMA imports 1 ['fma']
+undefined symbols checked 1 FMA imports 1 ['fmaf@GLIBC_2.2.5']
+undefined symbols checked 1 FMA imports 1 ['fmal@GLIBC_2.2.5']
+undefined symbols checked 1 FMA imports 1 ['fmaf64@GLIBC_2.35']
+undefined symbols checked 1 FMA imports 1 ['f32fmaf64@GLIBC_2.35']
+undefined symbols checked 1 FMA imports 1 ['__fma_finite@GLIBC_2.15']
+Controls OK (70 disassembly + 13 symbol-table FMA negative controls rejected, fmax/fmaxnm accepted)
+
+>>> [4a. Fresh Compile Certifier (dodecahedron)] clang++ -O3 -std=c++17 -Wall -Wextra -Werror -frounding-math -ffp-contract=off -pthread -I. -DCERT_HEADER="certs/cert_dodecahedron_ih_d17.h" -DCERT_HDR_SHA256="6ab19bd706aa3921267f8c56de992da2fbfe9ec8a54b82d2306e061f0361a5d4" -DCERT_SRC_SHA256="06b4007d1950383be093ff031bbb18624030333ebbdc72117d4431220c8320e6" certify_ih_3d.cpp -o certify_dodecahedron_ih_d17 -lm
+
+>>> [4b. FMA Disassembly + nm -u Audit (dodecahedron)] python3.14 -I -S -B audit_fma.py certify_dodecahedron_ih_d17
+sha256 927e255662e9b5469a35f7a43edeb412acf613e5b0e13870b6924af9fb673692
+instructions 5978 FP mul 205 undecoded 0 FMA candidates 0 []
+undefined symbols checked 51 FMA imports 0 []
+
+>>> [4c. Compile External Soundness Harness (dodecahedron)] clang++ -O3 -std=c++17 -Wall -Wextra -Werror -frounding-math -ffp-contract=off -pthread -I. -DCERT_HEADER="certs/cert_dodecahedron_ih_d17.h" test_soundness_ih.cpp -o test_soundness_dodecahedron -lm
+
+>>> [4d. Run External Soundness Harness (dodecahedron)] test_soundness_dodecahedron
+[IH SOUNDNESS HARNESS PASS] body=dodecahedron gradual_guard=OK nan_guard=OK q5_consts=OK quad1d=OK tm2_pts=25600 det_boundary=21 coverage_pts=10000
+
+>>> [5. Live 3D FE_UPWARD Certification Replay (dodecahedron)] certify_dodecahedron_ih_d17 --threads 4 --log cert_dodecahedron_ih_d17.log
+PASS body=dodecahedron body_id=4 deg=34 n_terms=1140 charts=1 threads=4 leaves_eval=4570 leaves_geom=45 max_depth=26 worst_ub=-6.671736299e-08 worst_ub_hex=-0x1.1e8c8431f8ep-24 tree_ok=1 mass=0x00000000000000010000000000000000 expected=0x00000000000000010000000000000000 wall_s=0.0254 gradual_underflow_ok=1 facet_scale=1 coeff_shift=0 bin_sha256=927e255662e9b5469a35f7a43edeb412acf613e5b0e13870b6924af9fb673692 hdr_sha256=6ab19bd706aa3921267f8c56de992da2fbfe9ec8a54b82d2306e061f0361a5d4 src_sha256=06b4007d1950383be093ff031bbb18624030333ebbdc72117d4431220c8320e6
+
+>>> [4a. Fresh Compile Certifier (icosahedron)] clang++ -O3 -std=c++17 -Wall -Wextra -Werror -frounding-math -ffp-contract=off -pthread -I. -DCERT_HEADER="certs/cert_icosahedron_ih_d17.h" -DCERT_HDR_SHA256="f924a7fd80ddcd4cedd6ef0c5a0bcb73eff6eee2e06506ff78d4b8579d4a7d74" -DCERT_SRC_SHA256="06b4007d1950383be093ff031bbb18624030333ebbdc72117d4431220c8320e6" certify_ih_3d.cpp -o certify_icosahedron_ih_d17 -lm
+
+>>> [4b. FMA Disassembly + nm -u Audit (icosahedron)] python3.14 -I -S -B audit_fma.py certify_icosahedron_ih_d17
+sha256 073500907b7de9f126ce1890c748c04f70fd2057dacdd97fe2ff9cdc3e7f0421
+instructions 5972 FP mul 205 undecoded 0 FMA candidates 0 []
+undefined symbols checked 51 FMA imports 0 []
+
+>>> [4c. Compile External Soundness Harness (icosahedron)] clang++ -O3 -std=c++17 -Wall -Wextra -Werror -frounding-math -ffp-contract=off -pthread -I. -DCERT_HEADER="certs/cert_icosahedron_ih_d17.h" test_soundness_ih.cpp -o test_soundness_icosahedron -lm
+
+>>> [4d. Run External Soundness Harness (icosahedron)] test_soundness_icosahedron
+[IH SOUNDNESS HARNESS PASS] body=icosahedron gradual_guard=OK nan_guard=OK q5_consts=OK quad1d=OK tm2_pts=25600 det_boundary=21 coverage_pts=10000
+
+>>> [5. Live 3D FE_UPWARD Certification Replay (icosahedron)] certify_icosahedron_ih_d17 --threads 4 --log cert_icosahedron_ih_d17.log
+PASS body=icosahedron body_id=5 deg=34 n_terms=1140 charts=1 threads=4 leaves_eval=1301 leaves_geom=36 max_depth=24 worst_ub=-2.546117731e-06 worst_ub_hex=-0x1.55bbf068818f8p-19 tree_ok=1 mass=0x00000000000000010000000000000000 expected=0x00000000000000010000000000000000 wall_s=0.0099 gradual_underflow_ok=1 facet_scale=1 coeff_shift=0 bin_sha256=073500907b7de9f126ce1890c748c04f70fd2057dacdd97fe2ff9cdc3e7f0421 hdr_sha256=f924a7fd80ddcd4cedd6ef0c5a0bcb73eff6eee2e06506ff78d4b8579d4a7d74 src_sha256=06b4007d1950383be093ff031bbb18624030333ebbdc72117d4431220c8320e6
+
+>>> [5b. Audit Live Replay Logs (Direct Binary SHA-256 Binding)] python3.14 -I verify_cert_logs_ih.py bundle translative_ih_verify_2jpojtgs --deg-half 17 --bin-dir translative_ih_verify_2jpojtgs
+  [IH LOG PASS] dodecahedron: leaves_eval=4570, leaves_geom=45, depth=26, worst_ub=-6.671736299e-08, wall_s=0.0254s, tree_ok=1, hdr/src_sha256=OK, live_bin_sha256=MATCH
+  [IH LOG PASS] icosahedron: leaves_eval=1301, leaves_geom=36, depth=24, worst_ub=-2.546117731e-06, wall_s=0.0099s, tree_ok=1, hdr/src_sha256=OK, live_bin_sha256=MATCH
+[IH CERT LOG AUDIT PASS] Both production logs verified with exact schema & SHA-256 provenance!
+
+>>> [7. Archived Production Log & Deterministic Replay Parity Audit] python3.14 -I verify_cert_logs_ih.py bundle logs --deg-half 17 --compare-logdir translative_ih_verify_2jpojtgs
+  [IH LOG PASS] dodecahedron: leaves_eval=4570, leaves_geom=45, depth=26, worst_ub=-6.671736299e-08, wall_s=0.0531s, tree_ok=1, hdr/src_sha256=OK, archived_bin_sha256(record_only)+replay_parity=EXACT
+  [IH LOG PASS] icosahedron: leaves_eval=1301, leaves_geom=36, depth=24, worst_ub=-2.546117731e-06, wall_s=0.0283s, tree_ok=1, hdr/src_sha256=OK, archived_bin_sha256(record_only)+replay_parity=EXACT
+[IH CERT LOG AUDIT PASS] Both production logs verified with exact schema & SHA-256 provenance!
+
+>>> [6. Adversarial Negative Controls & Mutation Suite] python3.14 -I test_negative_controls_ih.py
+  [IH NC PASS #01] NC(dodecahedron): inward facet perturbation (--facet-scale 0.996) -> rejected (rc=2)
+  [IH NC PASS #02] NC3: upward polynomial shift (--coeff-shift 1.0) on dodecahedron -> rejected (rc=2)
+  [IH NC PASS #03] NC(icosahedron): inward facet perturbation (--facet-scale 0.996) -> rejected (rc=2)
+  [IH NC PASS #04] NC4a: corrupted PSD diagonal entry in JSON (float Cholesky pre-check) -> rejected (rc=1)
+  [IH NC PASS #05] NC4b: exact_q_ldlt rejects singular/indefinite exact-Q matrix directly -> rejected (rc=1)
+  [IH NC PASS #06] NC4c: exact_q_shifted_chol_gershgorin rejects tiny-eigenvalue non-DD remainder directly -> rejected (rc=1)
+  [IH NC PASS #07] NC5: corrupted Tail-SOS residual in JSON -> rejected (rc=1)
+  [IH NC PASS #08] NC6: singular T_q_harm matrix in JSON -> rejected (rc=1)
+  [IH NC PASS #09] NC7: corrupted header coefficient interval missing exact Q(sqrt(5)) -> rejected (rc=1)
+  [IH NC PASS #10] NC7b: corrupted p_even_mon_Q5 rejected by Fourier reconstruction gate -> rejected (rc=1)
+  [IH NC PASS #11] NC7c: corrupted c_even_herm_Q5 rejected by even-Hermite round-trip gate -> rejected (rc=1)
+  [IH NC PASS #12] NC7d: lowered bound_ceil_9 rejected by release-pin gate -> rejected (rc=1)
+  [IH NC PASS #13] NC7e: lowered bound_ceil_9 rejected directly by Gate 8 verify_density_ceiling_q5 -> rejected (rc=1)
+  [IH NC PASS #14] NC8a: injected /* block comment in header -> rejected (rc=1)
+  [IH NC PASS #15] NC8b: prepended #define macro in header -> rejected (rc=1)
+  [IH NC PASS #16] NC8c: same-line-count #define substitution in header -> rejected (rc=1)
+  [IH NC PASS #17] NC8d: injected vertical tab (\v) in header -> rejected (rc=1)
+  [IH NC PASS #18] NC8e: octal term index 010 in header -> rejected (rc=1)
+  [IH NC PASS #19] NC8f: negative CERT_SQRT5.lo (Python exact verifier) -> rejected (rc=1)
+  [IH NC PASS #20] NC8f: negative CERT_SQRT5.lo (C++17 hardware verifier) -> rejected (rc=-6)
+  [IH NC PASS #21] NC8g: invalid singleton CERT_PHI (Python exact verifier) -> rejected (rc=1)
+  [IH NC PASS #22] NC8g: invalid singleton CERT_PHI (C++17 hardware verifier) -> rejected (rc=-6)
+  [IH NC PASS #23] NC8h: invalid singleton CERT_INV_PHI2 (Python exact verifier) -> rejected (rc=1)
+  [IH NC PASS #24] NC8h: invalid singleton CERT_INV_PHI2 (C++17 hardware verifier) -> rejected (rc=-6)
+  [IH NC PASS #25] NC8i: shrunk singleton CERT_R_TAIL (Python exact verifier) -> rejected (rc=1)
+  [IH NC PASS #26] NC8i: shrunk singleton CERT_R_TAIL (C++17 hardware verifier) -> rejected (rc=-6)
+  [IH NC PASS #27] NC8j: inflated CERT_H_FACET (Python exact verifier) -> rejected (rc=1)
+  [IH NC PASS #28] NC8j: inflated CERT_H_FACET (C++17 hardware verifier) -> rejected (rc=-6)
+  [IH NC PASS #29] NC8k: jointly shrunk CERT_R2_TAIL+CERT_R_TAIL (Python exact verifier) -> rejected (rc=1)
+  [IH NC PASS #30] NC8k: jointly shrunk CERT_R2_TAIL+CERT_R_TAIL (C++17 hardware verifier) -> rejected (rc=-6)
+  [IH NC PASS #31] NC9a: compiled std::fma C++ binary rejected by audit_fma.py -> rejected (rc=1)
+  [IH NC PASS #32] NC9b: compiled AArch64 fcmla.2d binary rejected by audit_fma.py -> rejected (rc=1)
+  [IH NC PASS #33] NC10a: corrupted hdr_sha256 -> rejected (rc=1)
+  [IH NC PASS #34] NC10b: tree_ok=0 -> rejected (rc=1)
+  [IH NC PASS #35] NC10c: facet_scale=0.99 -> rejected (rc=1)
+  [IH NC PASS #36] NC10d: gradual_underflow_ok=0 -> rejected (rc=1)
+  [IH NC PASS #37] NC10e: lossy coeff_shift=1e-400 -> rejected (rc=1)
+  [IH NC PASS #38] NC10f: impossible binary-tree leaf count -> rejected (rc=1)
+  [IH NC PASS #39] NC10g: inconsistent worst_ub_hex -> rejected (rc=1)
+  [IH NC PASS #40] NC10h: --coeff-shift -100 emits DIAGNOSTIC (not PASS) and is rejected by verify_cert_logs_ih.py -> rejected (rc=1)
+  [IH NC PASS #41] NC11: verify_all_ih.py --logdir NONE fails closed (rc=2) -> rejected (rc=2)
+  [IH NC PASS #42] NC12a: Python -O rejected by verify_exact_ih.py -> rejected (rc=1)
+  [IH NC PASS #43] NC12b: Python -O rejected by audit_fma.py -> rejected (rc=1)
+  [IH NC PASS #44] NC13: duplicate JSON key injection rejected by verify_exact_ih.py -> rejected (rc=1)
+  [IH NC PASS #45] NC14a: Gate 8 rejects inflated Machin pi32_lo_Q -> rejected (rc=1)
+  [IH NC PASS #46] NC14b: Gate 8 rejects invalid sqrt(5) bracket s5_hi_Q -> rejected (rc=1)
+  [IH NC PASS #47] NC14c: Gate 8 verify_exact_volume_and_radii_q5 rejects corrupted vol_K_q5 -> rejected (rc=1)
+  [IH NC PASS #48] NC14d: Gate 5 verify_cyclic_invariance_q5 rejects asymmetric polynomial -> rejected (rc=1)
+
+[IH NEGATIVE CONTROLS PASS] All 48/48 adversarial mutations rejected fail-closed!
+
+==============================================================================
+VERIFY_ALL_IH: PASS (100% full suite, 0 skips, live replay + archived log audit)
+==============================================================================
