@@ -50,3 +50,7 @@ make DEG_HALF=17 SYM_PY=/path/to/python_with_numpy verify-release
 - `paper/`: Self-contained deterministic Tectonic LaTeX manuscript (`translative_3d_ih_v2.tex`) and compiled PDF (`translative_3d_ih_v2.pdf`).
 - `LICENSE`: MIT License.
 - `SHA256SUMS.txt`: Complete cryptographic manifest of every file in the RC1 bundle.
+
+## AI-Assisted Research & Verification Disclosure
+
+This work was conducted by **Anders Houlberg** (Research Lead, Ainders Math Lab, Copenhagen, Denmark) using Ainders Math Lab's AI-assisted mathematical research and formal-verification workflow, covering literature analysis, search-heuristic engineering, formalization, code synthesis, and independent multi-model adversarial review. Every mathematical claim and certificate in this repository is independently machine-checked by formal proof kernels and/or deterministic external verifiers, and the human author takes full responsibility for the release.
